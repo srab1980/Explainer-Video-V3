@@ -58,11 +58,15 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     
     const actions = {
         loadProject: () => {
-            const savedProject = localStorage.getItem('storyvid-project');
-            if (savedProject) {
-                set({ project: JSON.parse(savedProject) });
+            const savedProjectJson = localStorage.getItem('storyvid-project');
+            if (savedProjectJson) {
+                const savedProject = JSON.parse(savedProjectJson);
+                set({
+                    project: savedProject,
+                    activeSceneId: savedProject.scenes[0]?.id || null
+                });
             } else {
-                 set({ project: initialProject });
+                 set({ project: initialProject, activeSceneId: null });
             }
         },
         updateScript: (script: string) => {
