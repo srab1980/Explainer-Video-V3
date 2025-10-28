@@ -1,4 +1,3 @@
-
 import { create } from 'zustand';
 import { v4 as uuidv4 } from 'uuid';
 import { Project, Scene, Illustration, SuggestedScene } from '../types';
@@ -217,48 +216,85 @@ export const useProjectStore = create<ProjectState>((set, get) => {
             set(state => {
                 const scene = state.project.scenes.find(s => s.id === sceneId);
                 if (!scene) return state;
-
+        
                 const iconNames = Object.keys(ICON_DATA);
                 let newIllustrations: Illustration[] = [];
-
+        
                 if (scene.keywords && scene.keywords.length > 0) {
-                    newIllustrations = scene.keywords.map((keyword, i) => {
-                        const lowerCaseKeyword = keyword.toLowerCase().trim();
-                        let foundIconName: string | undefined;
-
-                        // Tier 1: Exact matches
-                        foundIconName = iconNames.find(name => name.toLowerCase() === lowerCaseKeyword);
-                        if (!foundIconName) {
-                            foundIconName = iconNames.find(name => ICON_DATA[name].keywords.some(k => k.toLowerCase() === lowerCaseKeyword));
+                    const iconScores: Record<string, { score: number; keywordContributions: Record<string, number> }> = {};
+                    iconNames.forEach(name => { iconScores[name] = { score: 0, keywordContributions: {} }; });
+        
+                    const sceneKeywords = scene.keywords.map(k => k.toLowerCase().trim());
+        
+                    // Score each icon based on all scene keywords with a refined, hierarchical scoring model
+                    for (const iconName of iconNames) {
+                        const iconInfo = ICON_DATA[iconName];
+                        const iconNameLower = iconName.toLowerCase();
+                        const iconKeywords = iconInfo.keywords.map(k => k.toLowerCase());
+        
+                        for (const sceneKeyword of sceneKeywords) {
+                            let currentKeywordScore = 0;
+                            
+                            // Tier 1: Exact match in icon's keywords (strongest signal)
+                            if (iconKeywords.includes(sceneKeyword)) {
+                                currentKeywordScore = 10;
+                            }
+                            // Tier 2: Exact match on the icon's name
+                            else if (iconNameLower === sceneKeyword) {
+                                currentKeywordScore = 8;
+                            }
+                            // Tier 3: Partial match (icon name contains scene keyword) - weak signal
+                            else if (iconNameLower.includes(sceneKeyword)) {
+                                currentKeywordScore = 2;
+                            }
+                            // Tier 4: Partial match (any icon keyword contains scene keyword) - weakest signal
+                            else if (iconKeywords.some(ik => ik.includes(sceneKeyword))) {
+                                currentKeywordScore = 1;
+                            }
+        
+                            if (currentKeywordScore > 0) {
+                                iconScores[iconName].score += currentKeywordScore;
+                                iconScores[iconName].keywordContributions[sceneKeyword] = (iconScores[iconName].keywordContributions[sceneKeyword] || 0) + currentKeywordScore;
+                            }
                         }
-
-                        // Tier 2: Icon name/keyword contains scene keyword
-                        if (!foundIconName) {
-                            foundIconName = iconNames.find(name => name.toLowerCase().includes(lowerCaseKeyword));
+                    }
+        
+                    // Sort icons by score and filter out those with 0 score
+                    const scoredIcons = Object.entries(iconScores)
+                        .filter(([, data]) => data.score > 0)
+                        .sort((a, b) => b[1].score - a[1].score);
+        
+                    const illustrationCount = Math.min(scene.keywords.length, 3);
+                    let topIcons = scoredIcons.map(([name]) => name).slice(0, illustrationCount);
+        
+                    // Fallback: If not enough matching icons, fill with random (but unique) ones
+                    if (topIcons.length < illustrationCount) {
+                        const remainingIcons = iconNames.filter(name => !topIcons.includes(name));
+                        
+                        while (topIcons.length < illustrationCount && remainingIcons.length > 0) {
+                            const randomIndex = Math.floor(Math.random() * remainingIcons.length);
+                            const randomIcon = remainingIcons.splice(randomIndex, 1)[0];
+                            topIcons.push(randomIcon);
                         }
-                        if (!foundIconName) {
-                            foundIconName = iconNames.find(name => ICON_DATA[name].keywords.some(k => k.toLowerCase().includes(lowerCaseKeyword)));
+                    }
+        
+                    newIllustrations = topIcons.map((iconName, i) => {
+                        const contributions = iconScores[iconName]?.keywordContributions;
+                        let bestKeyword = scene.keywords[i] || 'auto-gen'; 
+                        
+                        if (contributions && Object.keys(contributions).length > 0) {
+                             // Find the scene keyword that contributed the most to this icon's score
+                            bestKeyword = Object.entries(contributions).sort((a, b) => b[1] - a[1])[0][0];
                         }
-
-                        // Tier 3: Scene keyword contains icon name/keyword
-                        if (!foundIconName) {
-                            foundIconName = iconNames.find(name => lowerCaseKeyword.includes(name.toLowerCase()));
-                        }
-                        if (!foundIconName) {
-                            foundIconName = iconNames.find(name => ICON_DATA[name].keywords.some(k => lowerCaseKeyword.includes(k.toLowerCase())));
-                        }
-
-                        // Tier 4: Fallback to random
-                        if (!foundIconName) {
-                            const randomIndex = Math.floor(Math.random() * iconNames.length);
-                            foundIconName = iconNames[randomIndex];
-                        }
-
+                        
+                        // Find the original cased keyword from the scene
+                        const originalKeyword = scene.keywords.find(k => k.toLowerCase().trim() === bestKeyword) || bestKeyword;
+        
                         return {
                             id: uuidv4(),
                             library: 'library',
-                            iconName: foundIconName || 'Question', // Final fallback
-                            keyword: keyword,
+                            iconName: iconName,
+                            keyword: originalKeyword,
                             color: PALETTE_COLORS[i % PALETTE_COLORS.length].value,
                             size: 'medium',
                             position: { x: Math.random() * 0.8 + 0.1, y: Math.random() * 0.8 + 0.1 },
@@ -279,7 +315,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
                         rotation: 0,
                     });
                 }
-
+        
                 const scenes = state.project.scenes.map(s => s.id === sceneId ? { ...s, illustrations: newIllustrations } : s);
                 const updatedProject = { ...state.project, scenes, updatedAt: Date.now() };
                 saveToLocalStorage(updatedProject);

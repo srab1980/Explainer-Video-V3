@@ -13,11 +13,16 @@ const AssetStore: React.FC<AssetStoreProps> = ({ onClose, onSelect }) => {
 
     const filteredIcons = Object.keys(ICON_DATA).filter(name => {
         if (!search.trim()) return true;
-        const searchLower = search.toLowerCase();
+        
+        const searchTerms = search.toLowerCase().split(' ').filter(Boolean);
         const iconInfo = ICON_DATA[name];
-        const nameMatch = name.toLowerCase().includes(searchLower);
-        const keywordMatch = iconInfo.keywords.some(k => k.toLowerCase().includes(searchLower));
-        return nameMatch || keywordMatch;
+
+        const searchableText = [
+            name.toLowerCase(),
+            ...iconInfo.keywords.map(k => k.toLowerCase())
+        ].join(' ');
+
+        return searchTerms.every(term => searchableText.includes(term));
     });
 
     return (
