@@ -1,8 +1,9 @@
+
 import { create } from 'zustand';
 import { v4 as uuidv4 } from 'uuid';
 import { Project, Scene, Illustration, SuggestedScene } from '../types';
 import { generateScenesFromScript } from '../services/geminiService';
-import { ICON_LIBRARY, PALETTE_COLORS } from '../constants';
+import { ICON_DATA, ICON_LIBRARY, PALETTE_COLORS } from '../constants';
 
 const initialProject: Project = {
     id: uuidv4(),
@@ -58,15 +59,11 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     
     const actions = {
         loadProject: () => {
-            const savedProjectJson = localStorage.getItem('storyvid-project');
-            if (savedProjectJson) {
-                const savedProject = JSON.parse(savedProjectJson);
-                set({
-                    project: savedProject,
-                    activeSceneId: savedProject.scenes[0]?.id || null
-                });
+            const savedProject = localStorage.getItem('storyvid-project');
+            if (savedProject) {
+                set({ project: JSON.parse(savedProject) });
             } else {
-                 set({ project: initialProject, activeSceneId: null });
+                 set({ project: initialProject });
             }
         },
         updateScript: (script: string) => {
@@ -221,7 +218,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
                 const scene = state.project.scenes.find(s => s.id === sceneId);
                 if (!scene) return state;
 
-                const iconNames = Object.keys(ICON_LIBRARY);
+                const iconNames = Object.keys(ICON_DATA);
                 let newIllustrations: Illustration[] = [];
 
                 if (scene.keywords && scene.keywords.length > 0) {
@@ -229,20 +226,29 @@ export const useProjectStore = create<ProjectState>((set, get) => {
                         const lowerCaseKeyword = keyword.toLowerCase().trim();
                         let foundIconName: string | undefined;
 
-                        // 1. Exact match (case-insensitive)
+                        // Tier 1: Exact matches
                         foundIconName = iconNames.find(name => name.toLowerCase() === lowerCaseKeyword);
-                        
-                        // 2. Partial match (icon name contains keyword)
+                        if (!foundIconName) {
+                            foundIconName = iconNames.find(name => ICON_DATA[name].keywords.some(k => k.toLowerCase() === lowerCaseKeyword));
+                        }
+
+                        // Tier 2: Icon name/keyword contains scene keyword
                         if (!foundIconName) {
                             foundIconName = iconNames.find(name => name.toLowerCase().includes(lowerCaseKeyword));
                         }
-                        
-                        // 3. Partial match (keyword contains icon name)
+                        if (!foundIconName) {
+                            foundIconName = iconNames.find(name => ICON_DATA[name].keywords.some(k => k.toLowerCase().includes(lowerCaseKeyword)));
+                        }
+
+                        // Tier 3: Scene keyword contains icon name/keyword
                         if (!foundIconName) {
                             foundIconName = iconNames.find(name => lowerCaseKeyword.includes(name.toLowerCase()));
                         }
+                        if (!foundIconName) {
+                            foundIconName = iconNames.find(name => ICON_DATA[name].keywords.some(k => lowerCaseKeyword.includes(k.toLowerCase())));
+                        }
 
-                        // 4. Fallback to random if no match is found
+                        // Tier 4: Fallback to random
                         if (!foundIconName) {
                             const randomIndex = Math.floor(Math.random() * iconNames.length);
                             foundIconName = iconNames[randomIndex];

@@ -34,18 +34,59 @@ export const ANIMATION_OPTIONS: { id: AnimationType; name: string }[] = [
     { id: 'bounce', name: 'Bounce' },
 ];
 
-export const ICON_LIBRARY: Record<string, React.FC<any>> = {
-    Heart: (props) => <Heart weight="fill" {...props} />,
-    Pill: (props) => <Pill weight="fill" {...props} />,
-    CurrencyDollar: (props) => <CurrencyDollar weight="fill" {...props} />,
-    Lightbulb: (props) => <Lightbulb weight="fill" {...props} />,
-    CheckCircle: (props) => <CheckCircle weight="fill" {...props} />,
-    VideoCamera: (props) => <VideoCamera weight="fill" {...props} />,
-    Chat: (props) => <Chat weight="fill" {...props} />,
-    Cloud: (props) => <Cloud weight="fill" {...props} />,
-    Users: (props) => <Users weight="fill" {...props} />,
-    Question: (props) => <Question weight="fill" {...props} />,
+export interface IconInfo {
+    component: React.FC<any>;
+    keywords: string[];
+}
+
+export const ICON_DATA: Record<string, IconInfo> = {
+    Heart: {
+        component: (props) => <Heart weight="fill" {...props} />,
+        keywords: ['love', 'like', 'health', 'romance', 'care', 'favorite']
+    },
+    Pill: {
+        component: (props) => <Pill weight="fill" {...props} />,
+        keywords: ['medicine', 'health', 'doctor', 'pharmacy', 'drug', 'capsule']
+    },
+    CurrencyDollar: {
+        component: (props) => <CurrencyDollar weight="fill" {...props} />,
+        keywords: ['money', 'finance', 'cash', 'payment', 'savings', 'wealth', 'business']
+    },
+    Lightbulb: {
+        component: (props) => <Lightbulb weight="fill" {...props} />,
+        keywords: ['idea', 'innovation', 'creativity', 'thought', 'solution', 'electricity']
+    },
+    CheckCircle: {
+        component: (props) => <CheckCircle weight="fill" {...props} />,
+        keywords: ['done', 'complete', 'success', 'verified', 'approved', 'task', 'confirmation']
+    },
+    VideoCamera: {
+        component: (props) => <VideoCamera weight="fill" {...props} />,
+        keywords: ['movie', 'film', 'recording', 'media', 'cinema', 'broadcast']
+    },
+    Chat: {
+        component: (props) => <Chat weight="fill" {...props} />,
+        keywords: ['conversation', 'message', 'communication', 'talk', 'social', 'support']
+    },
+    Cloud: {
+        component: (props) => <Cloud weight="fill" {...props} />,
+        keywords: ['internet', 'storage', 'weather', 'network', 'data', 'online']
+    },
+    Users: {
+        component: (props) => <Users weight="fill" {...props} />,
+        keywords: ['people', 'team', 'community', 'group', 'social', 'customers']
+    },
+    Question: {
+        component: (props) => <Question weight="fill" {...props} />,
+        keywords: ['help', 'support', 'query', 'faq', 'doubt', 'information', 'unknown']
+    },
 };
+
+export const ICON_LIBRARY: Record<string, React.FC<any>> = Object.entries(ICON_DATA).reduce((acc, [name, data]) => {
+    acc[name] = data.component;
+    return acc;
+}, {} as Record<string, React.FC<any>>);
+
 
 export const DEFAULT_SCRIPT = `Welcome to StoryVid, the fastest way to turn your ideas into engaging videos.
 Simply type your script, and our AI will instantly create a visual storyboard.

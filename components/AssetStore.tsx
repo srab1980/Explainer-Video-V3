@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { X } from '@phosphor-icons/react';
-import { ICON_LIBRARY } from '../constants';
+import { ICON_DATA, ICON_LIBRARY } from '../constants';
 
 interface AssetStoreProps {
     onClose: () => void;
@@ -11,9 +11,14 @@ interface AssetStoreProps {
 const AssetStore: React.FC<AssetStoreProps> = ({ onClose, onSelect }) => {
     const [search, setSearch] = useState('');
 
-    const filteredIcons = Object.keys(ICON_LIBRARY).filter(name =>
-        name.toLowerCase().includes(search.toLowerCase())
-    );
+    const filteredIcons = Object.keys(ICON_DATA).filter(name => {
+        if (!search.trim()) return true;
+        const searchLower = search.toLowerCase();
+        const iconInfo = ICON_DATA[name];
+        const nameMatch = name.toLowerCase().includes(searchLower);
+        const keywordMatch = iconInfo.keywords.some(k => k.toLowerCase().includes(searchLower));
+        return nameMatch || keywordMatch;
+    });
 
     return (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
@@ -25,7 +30,7 @@ const AssetStore: React.FC<AssetStoreProps> = ({ onClose, onSelect }) => {
                 <div className="p-4 border-b">
                     <input
                         type="text"
-                        placeholder="Search icons..."
+                        placeholder="Search icons (e.g., 'love', 'money', 'idea')..."
                         value={search}
                         onChange={e => setSearch(e.target.value)}
                         className="w-full p-2 border rounded-md"

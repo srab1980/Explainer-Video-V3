@@ -52,6 +52,12 @@ const CustomSvgModal = ({ isOpen, onClose, onSave, initialSvg = '' }: { isOpen: 
     );
 };
 
+const SIZES: { id: Illustration['size']; label: string }[] = [
+    { id: 'small', label: 'S' },
+    { id: 'medium', label: 'M' },
+    { id: 'large', label: 'L' },
+    { id: 'extra-large', label: 'XL' },
+];
 
 const SceneEditor: React.FC = () => {
     const { activeSceneId } = useProjectStore(state => ({
@@ -131,31 +137,69 @@ const SceneEditor: React.FC = () => {
                                     </button>
                                 </div>
                                 <div className="space-y-4">
-                                    {scene.illustrations.map(ill => {
-                                        return (
-                                        <div key={ill.id} className="p-3 border rounded-md flex items-center gap-4">
-                                            <div className="w-12 h-12 flex-shrink-0 flex items-center justify-center bg-gray-100 rounded">
-                                                {ill.library === 'library' && ill.iconName && (() => {
-                                                    const IconComponent = ICON_LIBRARY[ill.iconName];
-                                                    return IconComponent ? <IconComponent size={32} style={{color: ill.color}} /> : null;
-                                                })()}
-                                                {ill.library === 'custom' && ill.svgString && (
-                                                    <div className="w-full h-full p-1" style={{color: ill.color}} dangerouslySetInnerHTML={{ __html: ill.svgString }} />
-                                                )}
+                                    {scene.illustrations.map(ill => (
+                                        <div key={ill.id} className="p-3 border rounded-md flex flex-col gap-3 bg-gray-50/50">
+                                            <div className="flex items-center gap-4">
+                                                <div className="w-12 h-12 flex-shrink-0 flex items-center justify-center bg-gray-100 rounded">
+                                                    {ill.library === 'library' && ill.iconName && (() => {
+                                                        const IconComponent = ICON_LIBRARY[ill.iconName];
+                                                        return IconComponent ? <IconComponent size={32} style={{color: ill.color}} /> : null;
+                                                    })()}
+                                                    {ill.library === 'custom' && ill.svgString && (
+                                                        <div className="w-full h-full p-1" style={{color: ill.color}} dangerouslySetInnerHTML={{ __html: ill.svgString }} />
+                                                    )}
+                                                </div>
+                                                <div className="flex-grow min-w-0">
+                                                    <p className="font-semibold truncate">{ill.library === 'library' ? ill.iconName : 'Custom SVG'}</p>
+                                                    <div className="mt-1">
+                                                        <input
+                                                            type="text"
+                                                            aria-label="Illustration keyword"
+                                                            value={ill.keyword}
+                                                            onChange={e => handleUpdateIllustration(ill.id, 'keyword', e.target.value)}
+                                                            className="w-full text-sm px-2 py-1 border border-gray-300 rounded-md focus:ring-1 focus:ring-primary focus:outline-none"
+                                                            placeholder="Enter keyword"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className="flex items-center gap-1">
+                                                    {ill.library === 'library' ? (
+                                                        <button onClick={() => { setEditingIllustration(ill); setAssetStoreOpen(true); }} className="px-3 py-1.5 border rounded-md text-sm hover:bg-gray-100">Change Icon</button>
+                                                    ) : (
+                                                        <button onClick={() => { setEditingIllustration(ill); setCustomSvgModalOpen(true); }} className="px-3 py-1.5 border rounded-md text-sm hover:bg-gray-100 flex items-center gap-1"><PencilSimple size={14}/> Edit SVG</button>
+                                                    )}
+                                                    <button onClick={() => removeIllustration(scene.id, ill.id)} className="text-destructive p-2 hover:bg-destructive/10 rounded-full"><Trash /></button>
+                                                </div>
                                             </div>
-                                            <div className="flex-grow">
-                                                <p className="font-semibold">{ill.library === 'library' ? ill.iconName : 'Custom SVG'}</p>
-                                                <p className="text-sm text-gray-500">Keyword: {ill.keyword}</p>
+                                            <div className="flex items-center gap-6 pl-16">
+                                                <div className="flex items-center gap-2">
+                                                    <span className="text-sm font-medium text-gray-600">Color:</span>
+                                                    <ColorPicker value={ill.color} onChange={color => handleUpdateIllustration(ill.id, 'color', color)} />
+                                                </div>
+                                                 <div className="flex items-center gap-2">
+                                                    <span className="text-sm font-medium text-gray-600">Size:</span>
+                                                    <div className="flex items-center border border-gray-300 rounded-md">
+                                                        {SIZES.map(size => (
+                                                            <button
+                                                                key={size.id}
+                                                                onClick={() => handleUpdateIllustration(ill.id, 'size', size.id)}
+                                                                className={cn(
+                                                                    "px-3 py-1 text-sm font-medium transition-colors",
+                                                                    "first:rounded-l-sm last:rounded-r-sm",
+                                                                    "border-r border-gray-300 last:border-r-0",
+                                                                    ill.size === size.id
+                                                                        ? "bg-primary text-primary-foreground"
+                                                                        : "hover:bg-gray-100"
+                                                                )}
+                                                            >
+                                                                {size.label}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
                                             </div>
-                                            <ColorPicker value={ill.color} onChange={color => handleUpdateIllustration(ill.id, 'color', color)} />
-                                            {ill.library === 'library' ? (
-                                                <button onClick={() => { setEditingIllustration(ill); setAssetStoreOpen(true); }} className="px-3 py-1.5 border rounded-md text-sm hover:bg-gray-100">Change Icon</button>
-                                            ) : (
-                                                <button onClick={() => { setEditingIllustration(ill); setCustomSvgModalOpen(true); }} className="px-3 py-1.5 border rounded-md text-sm hover:bg-gray-100 flex items-center gap-1"><PencilSimple size={14}/> Edit SVG</button>
-                                            )}
-                                            <button onClick={() => removeIllustration(scene.id, ill.id)} className="text-destructive p-2 hover:bg-destructive/10 rounded-full"><Trash /></button>
                                         </div>
-                                    )})}
+                                    ))}
                                 </div>
                                  <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
                                     <button onClick={() => { setEditingIllustration(null); setAssetStoreOpen(true); }} className="w-full p-2 border-2 border-dashed rounded-md text-gray-500 hover:border-primary hover:text-primary">
