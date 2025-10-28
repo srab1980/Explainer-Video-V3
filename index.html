@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StoryVid Storyboard Creator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: {
+                DEFAULT: '#582AB0', // Deep Purple
+                foreground: '#FFFFFF',
+              },
+              secondary: {
+                DEFAULT: '#008080', // Teal
+                foreground: '#FFFFFF',
+              },
+              accent: {
+                DEFAULT: '#FF7F50', // Coral
+                foreground: '#FFFFFF',
+              },
+              amber: {
+                DEFAULT: '#FFBF00', // Amber
+                foreground: '#332600',
+              },
+              muted: {
+                DEFAULT: '#F3F0F9', // Light Purple
+                foreground: '#5A5A72',
+              },
+              background: '#F8F9FA',
+              foreground: '#1C1C1E',
+              card: {
+                DEFAULT: '#FFFFFF',
+                foreground: '#1C1C1E',
+              },
+              border: '#EAECEF',
+              destructive: {
+                DEFAULT: '#DC2626', // Red
+                foreground: '#FFFFFF',
+              },
+            },
+            keyframes: {
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' },
+              },
+              slideIn: {
+                '0%': { opacity: '0', transform: 'translateX(-50px)' },
+                '100%': { opacity: '1', transform: 'translateX(0)' },
+              },
+              zoomIn: {
+                '0%': { opacity: '0', transform: 'scale(0.5)' },
+                '100%': { opacity: '1', transform: 'scale(1)' },
+              },
+              bounceIn: {
+                '0%': { opacity: '0', transform: 'translateY(-100px)' },
+                '60%': { opacity: '1', transform: 'translateY(10px)' },
+                '100%': { transform: 'translateY(0)' },
+              },
+            },
+            animation: {
+              fadeIn: 'fadeIn 0.6s ease-in-out',
+              slideIn: 'slideIn 0.7s ease-out',
+              zoomIn: 'zoomIn 0.5s ease-out',
+              bounceIn: 'bounceIn 0.8s ease-out',
+            }
+          }
+        }
+      }
+    </script>
+  <script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.27.0",
+    "react": "https://aistudiocdn.com/react@^18.2.0",
+    "react/jsx-runtime": "https://aistudiocdn.com/react@^18.2.0/jsx-runtime",
+    "react-dom": "https://aistudiocdn.com/react-dom@^18.2.0",
+    "react-dom/client": "https://aistudiocdn.com/react-dom@^18.2.0/client",
+    "zustand": "https://aistudiocdn.com/zustand@^5.0.8",
+    "uuid": "https://aistudiocdn.com/uuid@^13.0.0",
+    "tailwind-merge": "https://aistudiocdn.com/tailwind-merge@^3.3.1",
+    "@phosphor-icons/react": "https://aistudiocdn.com/@phosphor-icons/react@^2.1.10",
+    "clsx": "https://aistudiocdn.com/clsx@^2.1.1",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/"
+  }
+}
+</script>
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>

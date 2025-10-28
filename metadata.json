@@ -1,0 +1,5 @@
+{
+  "name": "StoryVid Storyboard Creator",
+  "description": "A browser-based storyboard creator that transforms text scripts into visual scene timelines with AI-assisted suggestions, animations, and SVG-based illustrations.",
+  "requestFramePermissions": []
+}
